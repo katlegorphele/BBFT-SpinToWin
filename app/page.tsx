@@ -22,8 +22,8 @@ export default function Home() {
               <span className="text-primary-foreground font-bold text-lg">⭐</span>
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-balance">Big Five Spin</h1>
-              <p className="text-xs text-muted-foreground">Win BFT & NFTs</p>
+              <h1 className="text-2xl font-bold text-balance">Baby Big Five Spin</h1>
+              <p className="text-xs text-muted-foreground">Win BFT</p>
             </div>
           </div>
           <WalletConnect isConnected={isConnected} setIsConnected={setIsConnected} />
