@@ -1,35 +1,82 @@
 "use client"
 
 import { useState } from "react"
+import { useGame } from "@/hooks/use-game"
 
-export default function SpinWheel() {
+interface SpinWheelProps {
+  onSpin?: (result: { success: boolean; prize?: string; amount?: number; message?: string }) => void
+}
+
+export default function SpinWheel({ onSpin }: SpinWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false)
   const [rotation, setRotation] = useState(0)
+  const [showResult, setShowResult] = useState(false)
+  const [lastResult, setLastResult] = useState<{ prize?: string; amount?: number } | null>(null)
+  const { spin, balance, spinCost, prizeConfig, spins } = useGame()
 
-  const wheelSegments = [
-    { label: "Prize 1", color: "from-blue-500 to-blue-600" },
-    { label: "Prize 2", color: "from-purple-500 to-purple-600" },
-    { label: "Prize 3", color: "from-pink-500 to-pink-600" },
-    { label: "Prize 4", color: "from-green-500 to-green-600" },
-    { label: "Prize 5", color: "from-accent to-yellow-500" },
-    { label: "Try Again", color: "from-gray-500 to-gray-600" },
-  ]
+  const wheelSegments = prizeConfig.map((prize) => ({
+    label: prize.label,
+    percentage: prize.percentage,
+  }))
 
   const handleSpin = () => {
     if (isSpinning) return
+    if (balance < spinCost) {
+      onSpin?.({ success: false, message: "Insufficient balance" })
+      return
+    }
 
     setIsSpinning(true)
-    const newRotation = rotation + Math.random() * 360 + 720
+
+    // Execute the spin logic
+    const result = spin()
+
+    // Calculate which segment to land on based on the prize
+    const prizeIndex = wheelSegments.findIndex((seg) => seg.label === result.prize)
+    const segmentAngle = 360 / wheelSegments.length
+    const targetAngle = prizeIndex * segmentAngle + segmentAngle / 2
+
+    // Add multiple full rotations plus the target angle
+    const spins = 5 + Math.random() * 2 // 5-7 full rotations
+    const newRotation = rotation + spins * 360 + (360 - targetAngle)
+
     setRotation(newRotation)
 
     setTimeout(() => {
       setIsSpinning(false)
+      setLastResult(result)
+      setShowResult(true)
+      onSpin?.(result)
+
+      // Hide result after 5 seconds
+      setTimeout(() => {
+        setShowResult(false)
+      }, 5000)
     }, 3000)
   }
 
   return (
     <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
       <h2 className="text-2xl font-bold mb-6">Spin the Wheel!</h2>
+
+      {/* Result Display */}
+      {showResult && lastResult && (
+        <div
+          className={`mb-4 p-4 rounded-lg border-2 text-center animate-bounce ${
+            lastResult.amount && lastResult.amount > 0
+              ? "bg-green-500/10 border-green-500 text-green-500"
+              : "bg-yellow-500/10 border-yellow-500 text-yellow-500"
+          }`}
+        >
+          <p className="text-xl font-bold">
+            {lastResult.amount && lastResult.amount > 0 ? "🎉 YOU WON!" : "😅 TRY AGAIN!"}
+          </p>
+          <p className="text-lg mt-1">{lastResult.prize}</p>
+          {lastResult.amount && lastResult.amount > 0 && (
+            <p className="text-sm mt-1">+{lastResult.amount.toLocaleString()} BBFT</p>
+          )}
+        </div>
+      )}
 
       {/* Wheel Container */}
       <div className="flex justify-center mb-8">
@@ -94,14 +141,19 @@ export default function SpinWheel() {
       {/* Spin Button */}
       <button
         onClick={handleSpin}
-        disabled={isSpinning}
+        disabled={isSpinning || spins === 0}
         className="w-full bg-accent hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-accent-foreground font-bold py-4 px-6 rounded-lg text-lg transition active:scale-95"
       >
-        {isSpinning ? "🎡 SPINNING..." : "🎪 SPIN NOW"}
+        {isSpinning ? "🎡 SPINNING..." : `🎪 SPIN NOW (${spins} available)`}
       </button>
 
       {/* Cost Info */}
-      <p className="text-center text-muted-foreground mt-4 text-sm">💰 Costs 100 BFT per spin</p>
+      <div className="text-center mt-4 space-y-1">
+        <p className="text-muted-foreground text-sm">💰 Costs {spinCost.toLocaleString()} BBFT per spin</p>
+        {spins === 0 && (
+          <p className="text-red-500 text-xs font-semibold">⚠️ Insufficient balance - Buy more BBFT to play</p>
+        )}
+      </div>
     </div>
   )
 }

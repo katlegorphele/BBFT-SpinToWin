@@ -1,11 +1,15 @@
+"use client"
+
+import { useGame } from "@/hooks/use-game"
+
 export default function GameControls() {
-  const odds = [
-    { prize: "50 BFT", percentage: "60%" },
-    { prize: "200 BFT", percentage: "30%" },
-    { prize: "Bonus Spin", percentage: "5%" },
-    { prize: "Rare NFT", percentage: "4%" },
-    { prize: "Jackpot 1000 BFT", percentage: "1%" },
-  ]
+  const { prizeConfig, prizePool } = useGame()
+
+  const odds = prizeConfig.map((prize) => ({
+    prize: prize.label,
+    percentage: `${prize.probability}%`,
+    amount: prize.percentage > 0 ? Math.floor(prizePool * prize.percentage) : 0,
+  }))
 
   return (
     <div className="bg-card border border-border rounded-lg p-6">
@@ -16,12 +20,17 @@ export default function GameControls() {
       <div className="space-y-3">
         {odds.map((odd, idx) => (
           <div key={idx} className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">{odd.prize}</span>
+            <div className="flex flex-col">
+              <span className="text-sm font-medium">{odd.prize}</span>
+              {odd.amount > 0 && (
+                <span className="text-xs text-muted-foreground">{odd.amount.toLocaleString()} BBFT</span>
+              )}
+            </div>
             <div className="flex items-center gap-2">
-              <div className="w-20 h-2 bg-secondary rounded-full overflow-hidden">
+              <div className="w-16 h-2 bg-secondary rounded-full overflow-hidden">
                 <div className="h-full bg-accent" style={{ width: odd.percentage }}></div>
               </div>
-              <span className="text-sm font-semibold text-accent w-12 text-right">{odd.percentage}</span>
+              <span className="text-sm font-semibold text-accent w-10 text-right">{odd.percentage}</span>
             </div>
           </div>
         ))}

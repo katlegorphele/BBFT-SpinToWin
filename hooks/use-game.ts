@@ -1,15 +1,26 @@
-"use client"
-
-import { useState } from "react"
+import { useGameContext } from "@/contexts/game-context"
 
 export function useGame() {
-  const [balance] = useState(4250) // Mock BFT balance
-  const [spins] = useState(42) // 4250 / 100
-  const [totalWinnings] = useState(8750)
+  const {
+    gameState,
+    availableSpins,
+    spinCost,
+    prizePool,
+    prizeConfig,
+    spin,
+    resetGame,
+  } = useGameContext()
 
   return {
-    balance,
-    spins,
-    totalWinnings,
+    balance: gameState.balance,
+    spins: availableSpins,
+    totalWinnings: gameState.totalWinnings,
+    totalSpins: gameState.totalSpins,
+    walletAddress: gameState.walletAddress,
+    spin,
+    spinCost,
+    prizePool,
+    prizeConfig,
+    resetGame,
   }
 }

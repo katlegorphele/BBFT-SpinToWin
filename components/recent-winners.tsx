@@ -1,10 +1,25 @@
+"use client"
+
+import { useGameContext } from "@/contexts/game-context"
+
+function getTimeAgo(timestamp: string) {
+  const now = new Date()
+  const past = new Date(timestamp)
+  const diffMs = now.getTime() - past.getTime()
+  const diffMins = Math.floor(diffMs / 60000)
+
+  if (diffMins < 1) return "Just now"
+  if (diffMins < 60) return `${diffMins} min ago`
+  const diffHours = Math.floor(diffMins / 60)
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`
+  const diffDays = Math.floor(diffHours / 24)
+  return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`
+}
+
 export default function RecentWinners() {
-  const winners = [
-    { address: "0x2E8F...9e3B", prize: "200 BFT", time: "2 min ago" },
-    { address: "0x4A1D...5f2C", prize: "Rare NFT", time: "5 min ago" },
-    { address: "0x7K9L...3m8N", prize: "50 BFT", time: "12 min ago" },
-    { address: "0x9P2Q...7r4S", prize: "Bonus Spin", time: "18 min ago" },
-  ]
+  const { recentWinners } = useGameContext()
+
+  const winners = recentWinners.slice(0, 5)
 
   return (
     <div className="bg-card border border-border rounded-lg p-6">
@@ -24,7 +39,7 @@ export default function RecentWinners() {
               </div>
               <div className="text-xs">
                 <p className="font-mono text-foreground">{winner.address}</p>
-                <p className="text-muted-foreground">{winner.time}</p>
+                <p className="text-muted-foreground">{getTimeAgo(winner.timestamp)}</p>
               </div>
             </div>
             <span className="font-semibold text-accent text-sm">{winner.prize}</span>

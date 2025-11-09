@@ -1,0 +1,34 @@
+{
+  "user": {
+    "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+    "balance": 100000,
+    "totalWinnings": 15000,
+    "totalSpins": 25,
+    "lastSpinTime": null
+  },
+  "game": {
+    "prizePool": 1000000,
+    "spinCost": 10000,
+    "isActive": true
+  },
+  "recentWinners": [
+    {
+      "address": "0xabcd...1234",
+      "prize": "5,000 BBFT",
+      "amount": 500000,
+      "timestamp": "2025-01-09T10:30:00Z"
+    },
+    {
+      "address": "0xefgh...5678",
+      "prize": "1,000 BBFT",
+      "amount": 100000,
+      "timestamp": "2025-01-09T10:25:00Z"
+    },
+    {
+      "address": "0xijkl...9012",
+      "prize": "500 BBFT",
+      "amount": 50000,
+      "timestamp": "2025-01-09T10:20:00Z"
+    }
+  ]
+}
