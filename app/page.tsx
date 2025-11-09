@@ -48,6 +48,25 @@ export default function Home() {
         </div>
       ) : (
         <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+          {/* Action buttons */}
+          <div className="grid grid-cols-2 gap-4">
+            <a
+              href="https://pancakeswap.finance/swap?outputCurrency=0x4b87f578d6fabf381f43bd2197fbb2a877da6ef8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2"
+            >
+              <span>📥</span> Buy BFT
+            </a>
+            <a
+              href="https://pancakeswap.finance/swap?inputCurrency=0x4b87f578d6fabf381f43bd2197fbb2a877da6ef8"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2"
+            >
+              <span>📤</span> Sell BFT
+            </a>
+          </div>
           {/* User Stats Row */}
           <UserStats balance={balance} spins={spins} totalWinnings={totalWinnings} />
 
@@ -66,14 +85,7 @@ export default function Home() {
           </div>
 
           {/* Buy/Sell Actions */}
-          <div className="grid grid-cols-2 gap-4">
-            <button className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2">
-              <span>📥</span> Buy BFT
-            </button>
-            <button className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2">
-              <span>📤</span> Sell BFT
-            </button>
-          </div>
+          
         </div>
       )}
     </main>
