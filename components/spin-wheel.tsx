@@ -7,11 +7,11 @@ export default function SpinWheel() {
   const [rotation, setRotation] = useState(0)
 
   const wheelSegments = [
-    { label: "50 BFT", color: "from-blue-500 to-blue-600" },
-    { label: "200 BFT", color: "from-purple-500 to-purple-600" },
-    { label: "Bonus Spin", color: "from-pink-500 to-pink-600" },
-    { label: "Rare NFT", color: "from-green-500 to-green-600" },
-    { label: "Jackpot", color: "from-accent to-yellow-500" },
+    { label: "Prize 1", color: "from-blue-500 to-blue-600" },
+    { label: "Prize 2", color: "from-purple-500 to-purple-600" },
+    { label: "Prize 3", color: "from-pink-500 to-pink-600" },
+    { label: "Prize 4", color: "from-green-500 to-green-600" },
+    { label: "Prize 5", color: "from-accent to-yellow-500" },
     { label: "Try Again", color: "from-gray-500 to-gray-600" },
   ]
 
@@ -55,24 +55,28 @@ export default function SpinWheel() {
             {/* Wheel Text */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center">
-                {wheelSegments.map((segment, idx) => (
-                  <div
-                    key={idx}
-                    className="absolute"
-                    style={{
-                      transform: `rotate(${(idx * 360) / wheelSegments.length}deg) translateY(-85px)`,
-                    }}
-                  >
+                {wheelSegments.map((segment, idx) => {
+                  const segmentAngle = 360 / wheelSegments.length
+                  const angle = idx * segmentAngle + segmentAngle / 2 // Center of segment
+                  return (
                     <div
+                      key={idx}
+                      className="absolute"
                       style={{
-                        transform: `rotate(-${(idx * 360) / wheelSegments.length}deg)`,
+                        transform: `rotate(${angle}deg) translateY(-85px)`,
                       }}
-                      className="text-white font-bold text-xs md:text-sm whitespace-nowrap text-center"
                     >
-                      {segment.label}
+                      <div
+                        style={{
+                          transform: `rotate(-${angle}deg)`,
+                        }}
+                        className="text-white font-bold text-xs md:text-sm whitespace-nowrap text-center"
+                      >
+                        {segment.label}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </div>
           </div>
