@@ -56,7 +56,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2"
             >
-              <span>📥</span> Buy BFT
+              <span>📥</span> Buy BBFT
             </a>
             <a
               href="https://pancakeswap.finance/swap?inputCurrency=0x4b87f578d6fabf381f43bd2197fbb2a877da6ef8"
@@ -64,7 +64,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="bg-card hover:bg-card/80 border border-border text-foreground py-3 px-6 rounded-lg font-semibold transition flex items-center justify-center gap-2"
             >
-              <span>📤</span> Sell BFT
+              <span>📤</span> Sell BBFT
             </a>
           </div>
           {/* User Stats Row */}
