@@ -1,23 +1,88 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import { useGame } from "@/hooks/use-game"
+import gsap from "gsap"
+import Image from "next/image"
+import WinnerPopup from "./winner-popup"
 
 interface SpinWheelProps {
   onSpin?: (result: { success: boolean; prize?: string; amount?: number; message?: string }) => void
 }
 
+const ANIMALS = [
+  { name: "Lion", image: "/animals/lion.png" },
+  { name: "Cheetah", image: "/animals/cheetah.png" },
+  { name: "Elephant", image: "/animals/elephant.png" },
+  { name: "Rhino", image: "/animals/lion.png" }, // Using lion as placeholder for rhino
+  { name: "Buffalo", image: "/animals/cheetah.png" }, // Using cheetah as placeholder for buffalo
+  { name: "Try Again", image: "/animals/elephant.png" },
+]
+
 export default function SpinWheel({ onSpin }: SpinWheelProps) {
   const [isSpinning, setIsSpinning] = useState(false)
-  const [rotation, setRotation] = useState(0)
-  const [showResult, setShowResult] = useState(false)
-  const [lastResult, setLastResult] = useState<{ prize?: string; amount?: number } | null>(null)
+  const [showWinnerPopup, setShowWinnerPopup] = useState(false)
+  const [lastResult, setLastResult] = useState<{ prize?: string; amount?: number; animalImage?: string } | null>(null)
   const { spin, balance, spinCost, prizeConfig, spins } = useGame()
 
-  const wheelSegments = prizeConfig.map((prize) => ({
+  const wheelRef = useRef<HTMLDivElement>(null)
+  const centerLogoRef = useRef<HTMLDivElement>(null)
+  const wheelContainerRef = useRef<HTMLDivElement>(null)
+
+  const wheelSegments = prizeConfig.map((prize, idx) => ({
     label: prize.label,
     percentage: prize.percentage,
+    animal: ANIMALS[idx],
   }))
+
+  // Idle wobble animation
+  useEffect(() => {
+    if (wheelContainerRef.current && !isSpinning) {
+      gsap.to(wheelContainerRef.current, {
+        rotateY: -5,
+        rotateX: 2,
+        duration: 2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      })
+    }
+  }, [isSpinning])
+
+  // Center logo hover animation
+  useEffect(() => {
+    if (centerLogoRef.current) {
+      const logo = centerLogoRef.current
+
+      const handleMouseEnter = () => {
+        gsap.to(logo, {
+          rotateY: 15,
+          rotateX: 15,
+          scale: 1.1,
+          duration: 0.3,
+          ease: "power2.out",
+        })
+      }
+
+      const handleMouseLeave = () => {
+        gsap.to(logo, {
+          rotateY: 0,
+          rotateX: 0,
+          scale: 1,
+          duration: 0.3,
+          ease: "power2.out",
+        })
+      }
+
+      logo.addEventListener("mouseenter", handleMouseEnter)
+      logo.addEventListener("mouseleave", handleMouseLeave)
+
+      return () => {
+        logo.removeEventListener("mouseenter", handleMouseEnter)
+        logo.removeEventListener("mouseleave", handleMouseLeave)
+      }
+    }
+  }, [])
 
   const handleSpin = () => {
     if (isSpinning) return
@@ -36,58 +101,93 @@ export default function SpinWheel({ onSpin }: SpinWheelProps) {
     const segmentAngle = 360 / wheelSegments.length
     const targetAngle = prizeIndex * segmentAngle + segmentAngle / 2
 
-    // Add multiple full rotations plus the target angle
-    const spins = 5 + Math.random() * 2 // 5-7 full rotations
-    const newRotation = rotation + spins * 360 + (360 - targetAngle)
+    // GSAP Timeline for spin animation
+    const tl = gsap.timeline()
 
-    setRotation(newRotation)
+    if (wheelRef.current) {
+      // Stop idle animation
+      gsap.killTweensOf(wheelContainerRef.current)
+      if (wheelContainerRef.current) {
+        gsap.set(wheelContainerRef.current, { rotateY: 0, rotateX: 0 })
+      }
 
-    setTimeout(() => {
+      const currentRotation = gsap.getProperty(wheelRef.current, "rotation") as number
+      const spins = 5 + Math.random() * 2
+      const newRotation = currentRotation + spins * 360 + (360 - targetAngle)
+
+      tl.to(wheelRef.current, {
+        rotation: newRotation,
+        duration: 0.5,
+        ease: "power2.in",
+      })
+        .to(wheelRef.current, {
+          rotation: newRotation,
+          duration: 2,
+          ease: "power1.inOut",
+        })
+        .to(wheelRef.current, {
+          rotation: newRotation,
+          duration: 0.8,
+          ease: "power4.out",
+        })
+
+      // Winner segment glow pulse
+      tl.add(() => {
+        const winnerSegment = document.querySelector(`[data-segment="${prizeIndex}"]`)
+        if (winnerSegment) {
+          gsap.to(winnerSegment, {
+            boxShadow: "0 0 30px rgba(246, 197, 66, 0.8)",
+            duration: 0.5,
+            repeat: 3,
+            yoyo: true,
+          })
+        }
+      }, "-=0.5")
+
+      // Center logo pulse
+      if (centerLogoRef.current) {
+        tl.to(
+          centerLogoRef.current,
+          {
+            scale: 1.3,
+            duration: 0.4,
+            ease: "back.out(3)",
+            yoyo: true,
+            repeat: 1,
+          },
+          "-=0.5"
+        )
+      }
+    }
+
+    tl.eventCallback("onComplete", () => {
       setIsSpinning(false)
-      setLastResult(result)
-      setShowResult(true)
-      onSpin?.(result)
+      setLastResult({
+        ...result,
+        animalImage: wheelSegments[prizeIndex].animal.image,
+      })
+      
+      if (result.amount && result.amount > 0) {
+        setShowWinnerPopup(true)
+      }
 
-      // Hide result after 5 seconds
-      setTimeout(() => {
-        setShowResult(false)
-      }, 5000)
-    }, 3000)
+      onSpin?.(result)
+    })
   }
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+    <div className="bg-card border border-border rounded-2xl p-6 md:p-8 relative">
       <h2 className="text-2xl font-bold mb-6">Spin the Wheel!</h2>
 
-      {/* Result Display */}
-      {showResult && lastResult && (
-        <div
-          className={`mb-4 p-4 rounded-lg border-2 text-center animate-bounce ${
-            lastResult.amount && lastResult.amount > 0
-              ? "bg-green-500/10 border-green-500 text-green-500"
-              : "bg-yellow-500/10 border-yellow-500 text-yellow-500"
-          }`}
-        >
-          <p className="text-xl font-bold">
-            {lastResult.amount && lastResult.amount > 0 ? "🎉 YOU WON!" : "😅 TRY AGAIN!"}
-          </p>
-          <p className="text-lg mt-1">{lastResult.prize}</p>
-          {lastResult.amount && lastResult.amount > 0 && (
-            <p className="text-sm mt-1">+{lastResult.amount.toLocaleString()} BBFT</p>
-          )}
-        </div>
-      )}
-
-      {/* Wheel Container */}
-      <div className="flex justify-center mb-8">
-        <div className="relative w-64 h-64 md:w-80 md:h-80">
+      {/* Wheel Container with 3D perspective */}
+      <div className="flex justify-center mb-8" style={{ perspective: "1000px" }}>
+        <div ref={wheelContainerRef} className="relative w-64 h-64 md:w-80 md:h-80" style={{ transformStyle: "preserve-3d" }}>
           {/* Wheel */}
           <div
-            className="absolute inset-0 rounded-full border-8 border-accent shadow-2xl transition-transform"
+            ref={wheelRef}
+            className="absolute inset-0 rounded-full border-8 border-[#E67A1F] shadow-2xl"
             style={{
-              transform: `rotate(${rotation}deg)`,
-              transitionDuration: isSpinning ? "3s" : "0s",
-              transitionTimingFunction: "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+              transformStyle: "preserve-3d",
               background: `conic-gradient(
                 from 0deg,
                 #3b82f6 0deg 60deg,
@@ -97,44 +197,77 @@ export default function SpinWheel({ onSpin }: SpinWheelProps) {
                 #fbbf24 240deg 300deg,
                 #6b7280 300deg 360deg
               )`,
+              boxShadow: "0 0 40px rgba(230, 122, 31, 0.5), inset 0 0 60px rgba(0, 0, 0, 0.5)",
             }}
           >
-            {/* Wheel Text */}
+            {/* Animal icons on segments */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center">
-                {wheelSegments.map((segment, idx) => {
-                  const segmentAngle = 360 / wheelSegments.length
-                  const angle = idx * segmentAngle + segmentAngle / 2 // Center of segment
-                  return (
+              {wheelSegments.map((segment, idx) => {
+                const segmentAngle = 360 / wheelSegments.length
+                const angle = idx * segmentAngle + segmentAngle / 2
+                return (
+                  <div
+                    key={idx}
+                    data-segment={idx}
+                    className="absolute"
+                    style={{
+                      transform: `rotate(${angle}deg) translateY(-85px)`,
+                    }}
+                  >
                     <div
-                      key={idx}
-                      className="absolute"
                       style={{
-                        transform: `rotate(${angle}deg) translateY(-85px)`,
+                        transform: `rotate(-${angle}deg)`,
                       }}
+                      className="flex flex-col items-center"
                     >
-                      <div
-                        style={{
-                          transform: `rotate(-${angle}deg)`,
-                        }}
-                        className="text-white font-bold text-xs md:text-sm whitespace-nowrap text-center"
-                      >
-                        {segment.label}
+                      <div className="w-12 h-12 md:w-14 md:h-14 bg-white/90 rounded-full p-1 shadow-lg">
+                        <Image
+                          src={segment.animal.image || "/placeholder.svg"}
+                          alt={segment.animal.name}
+                          width={56}
+                          height={56}
+                          className="w-full h-full object-contain"
+                        />
                       </div>
                     </div>
-                  )
-                })}
-              </div>
+                  </div>
+                )
+              })}
             </div>
           </div>
 
-          {/* Center Circle */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-accent rounded-full border-4 border-background flex items-center justify-center shadow-lg z-10">
-            <div className="text-2xl">🎯</div>
+          {/* Center Logo with glow and pulse */}
+          <div
+            ref={centerLogoRef}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-[#E67A1F] to-[#F5C542] rounded-full border-4 border-background flex items-center justify-center shadow-lg z-10 cursor-pointer"
+            style={{
+              transformStyle: "preserve-3d",
+              boxShadow: "0 0 30px rgba(230, 122, 31, 0.6), 0 0 60px rgba(246, 197, 66, 0.4)",
+            }}
+          >
+            <div className="w-full h-full rounded-full flex items-center justify-center p-1">
+              <Image
+                src="/bbft-logo.png"
+                alt="BBFT Logo"
+                width={96}
+                height={96}
+                className="w-full h-full object-contain rounded-full"
+              />
+            </div>
           </div>
 
           {/* Pointer */}
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-8 border-l-transparent border-r-transparent border-t-accent z-20"></div>
+          <div
+            className="absolute -top-4 left-1/2 -translate-x-1/2 z-20"
+            style={{
+              width: 0,
+              height: 0,
+              borderLeft: "12px solid transparent",
+              borderRight: "12px solid transparent",
+              borderTop: "24px solid #F5C542",
+              filter: "drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3))",
+            }}
+          />
         </div>
       </div>
 
@@ -142,18 +275,30 @@ export default function SpinWheel({ onSpin }: SpinWheelProps) {
       <button
         onClick={handleSpin}
         disabled={isSpinning || spins === 0}
-        className="w-full bg-accent hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-accent-foreground font-bold py-4 px-6 rounded-lg text-lg transition active:scale-95"
+        className="w-full bg-gradient-to-r from-[#E67A1F] to-[#F5C542] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-[#0F0F0F] font-bold py-4 px-6 rounded-lg text-lg transition-all active:scale-95"
+        style={{
+          boxShadow: "0 4px 20px rgba(230, 122, 31, 0.4)",
+        }}
       >
-        {isSpinning ? "🎡 SPINNING..." : `🎪 SPIN NOW (${spins} available)`}
+        {isSpinning ? "SPINNING..." : `SPIN NOW (${spins} available)`}
       </button>
 
       {/* Cost Info */}
       <div className="text-center mt-4 space-y-1">
-        <p className="text-muted-foreground text-sm">💰 Costs {spinCost.toLocaleString()} BBFT per spin</p>
+        <p className="text-muted-foreground text-sm">Costs {spinCost.toLocaleString()} BBFT per spin</p>
         {spins === 0 && (
-          <p className="text-red-500 text-xs font-semibold">⚠️ Insufficient balance - Buy more BBFT to play</p>
+          <p className="text-red-500 text-xs font-semibold">Insufficient balance - Buy more BBFT to play</p>
         )}
       </div>
+
+      {/* Winner Popup */}
+      <WinnerPopup
+        show={showWinnerPopup}
+        prize={lastResult?.prize || ""}
+        amount={lastResult?.amount || 0}
+        animalImage={lastResult?.animalImage || ""}
+        onClose={() => setShowWinnerPopup(false)}
+      />
     </div>
   )
 }

@@ -1,8 +1,10 @@
 "use client"
 
+import type { Dispatch, SetStateAction } from "react"
+
 interface WalletConnectProps {
   isConnected: boolean
-  setIsConnected: (value: boolean) => void
+  setIsConnected: Dispatch<SetStateAction<boolean>>
 }
 
 export default function WalletConnect({ isConnected, setIsConnected }: WalletConnectProps) {

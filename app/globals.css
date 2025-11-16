@@ -4,40 +4,40 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated color theme for crypto gaming aesthetic - dark backgrounds with golden accents */
-  --background: oklch(0.08 0 0);
-  --foreground: oklch(0.98 0 0);
-  --card: oklch(0.12 0 0);
-  --card-foreground: oklch(0.98 0 0);
+  /* Updated to BABYBFT color palette with #E67A1F primary orange and #F5C542 gold */
+  --background: oklch(0.08 0 0); /* #0F0F0F */
+  --foreground: oklch(0.87 0 0); /* #D7D7D7 */
+  --card: oklch(0.12 0 0); /* #1C1C1C */
+  --card-foreground: oklch(0.87 0 0);
   --popover: oklch(0.12 0 0);
-  --popover-foreground: oklch(0.98 0 0);
-  --primary: oklch(0.72 0.2 55);
+  --popover-foreground: oklch(0.87 0 0);
+  --primary: oklch(0.68 0.15 45); /* #E67A1F orange */
   --primary-foreground: oklch(0.08 0 0);
   --secondary: oklch(0.15 0 0);
   --secondary-foreground: oklch(0.95 0 0);
   --muted: oklch(0.25 0 0);
   --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.72 0.2 55);
+  --accent: oklch(0.78 0.12 85); /* #F5C542 gold */
   --accent-foreground: oklch(0.08 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0 0);
   --border: oklch(0.2 0 0);
   --input: oklch(0.15 0 0);
-  --ring: oklch(0.72 0.2 55);
-  --chart-1: oklch(0.72 0.2 55);
-  --chart-2: oklch(0.65 0.2 200);
+  --ring: oklch(0.68 0.15 45);
+  --chart-1: oklch(0.68 0.15 45);
+  --chart-2: oklch(0.78 0.12 85);
   --chart-3: oklch(0.7 0.15 150);
   --chart-4: oklch(0.68 0.18 30);
   --chart-5: oklch(0.75 0.15 80);
   --radius: 0.625rem;
   --sidebar: oklch(0.12 0 0);
-  --sidebar-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.72 0.2 55);
+  --sidebar-foreground: oklch(0.87 0 0);
+  --sidebar-primary: oklch(0.68 0.15 45);
   --sidebar-primary-foreground: oklch(0.08 0 0);
   --sidebar-accent: oklch(0.25 0 0);
   --sidebar-accent-foreground: oklch(0.95 0 0);
   --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.72 0.2 55);
+  --sidebar-ring: oklch(0.68 0.15 45);
 }
 
 .dark {

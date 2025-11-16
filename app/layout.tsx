@@ -8,9 +8,8 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Baby Big Five Spin',
-  description: 'Spin to win BBFT tokens',
-  generator: 'v0.app',
+  title: 'BABYBFT - Spin & Win Web3 Game',
+  description: 'A Web3 game where every spin can win you tokens. Fair, transparent, and built on blockchain.',
 }
 
 export default function RootLayout({
