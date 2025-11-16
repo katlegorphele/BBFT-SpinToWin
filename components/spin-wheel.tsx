@@ -14,8 +14,8 @@ const ANIMALS = [
   { name: "Lion", image: "/animals/lion.png" },
   { name: "Cheetah", image: "/animals/cheetah.png" },
   { name: "Elephant", image: "/animals/elephant.png" },
-  { name: "Rhino", image: "/animals/lion.png" }, // Using lion as placeholder for rhino
-  { name: "Buffalo", image: "/animals/cheetah.png" }, // Using cheetah as placeholder for buffalo
+  { name: "Rhino", image: "/animals/rhino.png" }, 
+  { name: "Buffalo", image: "/animals/buffalo" }, 
   { name: "Try Again", image: "/animals/elephant.png" },
 ]
 
