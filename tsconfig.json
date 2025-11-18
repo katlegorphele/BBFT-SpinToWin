@@ -35,7 +35,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
-  ],
+, "backend/scripts/scripts/deploy.js"  ],
   "exclude": [
     "node_modules"
   ]
