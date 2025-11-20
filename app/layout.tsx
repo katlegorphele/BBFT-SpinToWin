@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { GameProvider } from '@/contexts/game-context'
+import { Web3Provider } from '@/contexts/web3-provider'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -21,9 +22,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`font-sans antialiased`}>
-        <GameProvider>
-          {children}
-        </GameProvider>
+        <Web3Provider>
+          <GameProvider>
+            {children}
+          </GameProvider>
+        </Web3Provider>
         <Analytics />
       </body>
     </html>
